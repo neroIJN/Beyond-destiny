@@ -1,0 +1,98 @@
+/* Shared styles for client galleries, guest uploads and the live slideshow. */
+.st-page { min-height: 100vh; padding: 120px 6vw 80px; font-family: var(--font-body); color: var(--text-body); }
+.st-narrow { max-width: 560px; margin: 0 auto; }
+.st-eyebrow { font-size: 0.72rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--text-muted); }
+.st-title { font-family: var(--font-heading); font-weight: 500; font-size: clamp(2rem, 5vw, 3.6rem); color: var(--text-primary); letter-spacing: -0.02em; line-height: 1.05; margin: 10px 0 14px; }
+.st-sub { color: var(--text-muted); font-size: 0.98rem; line-height: 1.6; }
+.st-card { background: var(--glass-bg-strong); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); box-shadow: var(--glass-shadow); padding: 32px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.st-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; text-align: left; }
+.st-field label { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+.st-input, .st-textarea { width: 100%; border: 1px solid rgba(0,0,0,0.12); background: #fff; border-radius: 14px; padding: 13px 16px; font: inherit; color: var(--text-primary); outline: none; transition: border-color .2s, box-shadow .2s; }
+.st-input:focus, .st-textarea:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 4px var(--accent-light); }
+.st-textarea { min-height: 80px; resize: vertical; }
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; border-radius: var(--radius-full); padding: 14px 26px; background: var(--accent-primary); color: #fff; font-weight: 600; font-size: 0.92rem; letter-spacing: 0.02em; transition: transform .2s var(--ease-bounce), opacity .2s; }
+.st-btn:hover { transform: translateY(-2px); }
+.st-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.st-btn-ghost { background: transparent; color: var(--text-primary); border: 1px solid rgba(0,0,0,0.18); }
+.st-btn-full { width: 100%; }
+.st-error { background: rgba(220, 38, 38, 0.07); color: #b42318; border: 1px solid rgba(220,38,38,0.2); border-radius: 12px; padding: 11px 14px; font-size: 0.88rem; margin-bottom: 14px; text-align: left; }
+.st-ok { background: rgba(16,185,129,0.08); color: #067647; border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 11px 14px; font-size: 0.9rem; margin-bottom: 14px; }
+.st-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 28px 0 22px; }
+.st-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-chip { border: 1px solid rgba(0,0,0,0.14); background: transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: 0.85rem; color: var(--text-body); }
+.st-chip.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+.st-masonry { columns: 3 280px; column-gap: 14px; }
+.st-masonry-item { break-inside: avoid; margin-bottom: 14px; position: relative; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: var(--bg-warm); }
+.st-masonry-item img { width: 100%; display: block; transition: transform .6s var(--ease-smooth); }
+.st-masonry-item:hover img { transform: scale(1.03); }
+.st-tile-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; opacity: 0; transition: opacity .2s; }
+.st-masonry-item:hover .st-tile-actions, .st-tile-actions.st-always { opacity: 1; }
+.st-icon-btn { width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; background: rgba(255,255,255,0.92); color: #111; font-size: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.15); transition: transform .2s var(--ease-bounce); }
+.st-icon-btn:hover { transform: scale(1.08); }
+.st-icon-btn.st-fav { color: #e11d48; }
+.st-tile-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 10px; font-size: 0.8rem; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.6)); }
+.st-empty { text-align: center; color: var(--text-muted); padding: 60px 0; }
+
+/* Lightbox */
+.st-lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(8,8,8,0.96); display: flex; align-items: center; justify-content: center; }
+.st-lightbox-img { max-width: 90vw; max-height: 82vh; object-fit: contain; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+.st-lightbox-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; color: #ddd; }
+.st-lightbox-actions { display: flex; gap: 10px; }
+.st-lightbox-count { font-size: 0.85rem; letter-spacing: 0.1em; }
+.st-lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.08); color: #fff; border: none; width: 52px; height: 52px; border-radius: 50%; font-size: 2rem; cursor: pointer; line-height: 1; }
+.st-lightbox-nav:hover { background: rgba(255,255,255,0.18); }
+.st-lightbox-prev { left: 18px; } .st-lightbox-next { right: 18px; }
+.st-lightbox-caption { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: #eee; font-size: 0.9rem; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 999px; }
+
+/* Guest event */
+.st-event-hero { position: relative; min-height: 62vh; display: flex; align-items: flex-end; justify-content: center; text-align: center; color: #fff; padding: 140px 6vw 56px; overflow: hidden; }
+.st-event-hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.05); animation: st-kenburns 18s ease-in-out infinite alternate; }
+.st-event-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.65) 100%); }
+.st-event-hero > *:not(.st-event-hero-bg) { position: relative; z-index: 1; }
+.st-event-hero-bg { z-index: 0; }
+.st-event-hero .st-title { color: #fff; }
+.st-event-hero .st-eyebrow, .st-event-hero .st-sub { color: rgba(255,255,255,0.85); }
+@keyframes st-kenburns { from { transform: scale(1.05); } to { transform: scale(1.14) translate(-1%, -1%); } }
+.st-event-body { max-width: 1100px; margin: -40px auto 0; padding: 0 5vw 80px; position: relative; z-index: 2; }
+.st-steps { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.st-step-dot { width: 34px; height: 4px; border-radius: 4px; background: rgba(0,0,0,0.12); }
+.st-step-dot.active { background: var(--accent-primary); }
+.st-drop { border: 2px dashed rgba(0,0,0,0.18); border-radius: 22px; padding: 44px 20px; text-align: center; cursor: pointer; transition: all .2s; background: rgba(255,255,255,0.6); }
+.st-drop:hover, .st-drop.drag { border-color: var(--accent-primary); background: #fff; transform: translateY(-2px); }
+.st-drop-icon { font-size: 2.4rem; }
+.st-queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 18px 0; }
+.st-queue-item { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg-warm); }
+.st-queue-item img { width: 100%; height: 100%; object-fit: cover; }
+.st-queue-bar { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent-primary); transition: width .2s; }
+.st-queue-badge { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.4rem; color: #fff; background: rgba(0,0,0,0.35); }
+.st-queue-badge.err { background: rgba(180, 35, 24, 0.7); font-size: 0.7rem; padding: 6px; text-align: center; }
+.st-queue-remove { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; font-size: 0.7rem; }
+.st-stats { display: flex; gap: 26px; justify-content: center; margin: 46px 0 18px; text-align: center; }
+.st-stat b { display: block; font-family: var(--font-heading); font-size: 2rem; color: var(--text-primary); font-weight: 500; }
+.st-stat span { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+.st-section-title { font-family: var(--font-heading); font-weight: 500; font-size: 1.6rem; color: var(--text-primary); text-align: center; margin-bottom: 6px; }
+
+/* Live slideshow */
+.st-live { position: fixed; inset: 0; background: #050505; color: #fff; overflow: hidden; font-family: var(--font-body); }
+.st-live-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.st-live-blur { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(40px) brightness(0.45); }
+.st-live-caption { position: absolute; left: 40px; bottom: 36px; font-family: var(--font-heading); font-size: 1.4rem; text-shadow: 0 2px 20px rgba(0,0,0,0.7); }
+.st-live-caption small { display: block; font-family: var(--font-body); font-size: 0.85rem; opacity: 0.75; letter-spacing: 0.15em; text-transform: uppercase; }
+.st-live-qr { position: absolute; right: 32px; bottom: 32px; background: #fff; color: #111; border-radius: 18px; padding: 14px; text-align: center; width: 190px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.st-live-qr img { width: 100%; display: block; }
+.st-live-qr p { font-size: 0.78rem; margin-top: 8px; line-height: 1.35; }
+.st-live-title { position: absolute; top: 30px; left: 40px; font-family: var(--font-heading); font-size: 1.1rem; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8; }
+.st-live-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-family: var(--font-heading); font-size: 2rem; opacity: 0.85; padding: 40px; }
+.st-live-exit { position: absolute; top: 24px; right: 24px; background: rgba(255,255,255,0.12); border: none; color: #fff; border-radius: 999px; padding: 8px 16px; cursor: pointer; opacity: 0; transition: opacity .3s; }
+.st-live:hover .st-live-exit { opacity: 1; }
+
+@media (max-width: 640px) {
+  .st-page { padding: 100px 5vw 60px; }
+  .st-card { padding: 22px; }
+  .st-masonry { columns: 2 150px; column-gap: 8px; }
+  .st-masonry-item { margin-bottom: 8px; border-radius: 10px; }
+  .st-tile-actions { opacity: 1; }
+  .st-icon-btn { width: 32px; height: 32px; font-size: 0.85rem; }
+  .st-lightbox-nav { display: none; }
+  .st-live-qr { width: 120px; right: 16px; bottom: 16px; }
+}

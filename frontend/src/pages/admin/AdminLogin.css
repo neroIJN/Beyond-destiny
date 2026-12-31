@@ -150,3 +150,36 @@
     transform: none;
     box-shadow: none;
 } */
+
+.adm-login-notice {
+    background: rgba(34, 139, 87, 0.08);
+    border: 1px solid rgba(34, 139, 87, 0.3);
+    color: #1f7a4d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+}
+.adm-login-alt { text-align: center; margin-top: 18px; }
+.adm-login-link {
+    background: none; border: none; cursor: pointer; color: var(--adm-muted, #6B7280);
+    font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px;
+}
+.adm-login-demo {
+    margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--adm-border);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    font-size: 0.85rem; color: var(--adm-muted, #6B7280);
+}
+.adm-login-demo-btn {
+    width: 100%; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--adm-text, #111827); background: transparent; color: var(--adm-text, #111827);
+    font-weight: 600; letter-spacing: 0.02em; transition: all 0.2s ease;
+}
+.adm-login-demo-btn:hover { background: var(--adm-text, #111827); color: var(--adm-surface, #fff); }
+.adm-login-demo small { font-size: 0.75rem; opacity: 0.8; }
+.adm-login-back { display: block; text-align: center; margin-top: 20px; font-size: 0.8rem; color: var(--adm-muted, #6B7280); text-decoration: none; }
+.adm-loading-screen { min-height: 100vh; display: grid; place-items: center; }
+.adm-login-page {
+    --adm-surface: #FFFFFF; --adm-border: #E5E7EB; --adm-text: #111827; --adm-muted: #6B7280; --adm-danger: #EF4444;
+}
+.adm-login-input { background: #fff; border: 1px solid var(--adm-border); }

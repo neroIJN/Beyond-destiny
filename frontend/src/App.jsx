@@ -14,6 +14,10 @@ import Blog from './pages/Blog';
 import Contact from './pages/Contact';
 import RequestQuote from './pages/RequestQuote';
 import AlbumPage from './pages/albums/AlbumPage';
+import ClientAccess from './pages/ClientAccess';
+import ClientGallery from './pages/ClientGallery';
+import GuestEvent from './pages/GuestEvent';
+import EventLive from './pages/EventLive';
 
 // Admin infrastructure
 import { AdminAuthProvider } from './components/admin/AdminAuthContext';
@@ -34,6 +38,9 @@ import AdminSettings from './pages/admin/AdminSettings';
 import AdminTeamMembers from './pages/admin/AdminTeamMembers';
 import AdminCategories from './pages/admin/AdminCategories';
 import AdminServices from './pages/admin/AdminServices';
+import AdminEvents from './pages/admin/AdminEvents';
+import AdminModeration from './pages/admin/AdminModeration';
+import AdminTeamAccess from './pages/admin/AdminTeamAccess';
 
 import './App.css';
 
@@ -51,6 +58,9 @@ const AnimatedRoutes = () => {
         <Route path="/blog" element={<Blog />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/request-quote" element={<RequestQuote />} />
+        <Route path="/gallery" element={<ClientAccess />} />
+        <Route path="/gallery/:slug" element={<ClientGallery />} />
+        <Route path="/e/:slug" element={<GuestEvent />} />
       </Routes>
     </AnimatePresence>
   );
@@ -74,6 +84,7 @@ function App() {
         <Routes>
           {/* ── Admin section ── no Navigation, no page transitions ── */}
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/e/:slug/live" element={<EventLive />} />
 
           <Route
             path="/admin"
@@ -95,6 +106,9 @@ function App() {
             <Route path="services" element={<AdminServices />} />
             <Route path="team-members" element={<AdminTeamMembers />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="events" element={<AdminEvents />} />
+            <Route path="events/:id" element={<AdminModeration />} />
+            <Route path="team" element={<AdminTeamAccess />} />
           </Route>
 
           {/* ── Public site ── everything else ── */}

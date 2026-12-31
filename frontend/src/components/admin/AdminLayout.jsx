@@ -4,7 +4,7 @@ import { useAdminAuth } from './AdminAuthContext';
 import './AdminLayout.css';
 
 export default function AdminLayout() {
-    const { logout } = useAdminAuth();
+    const { logout, isDemo, email, role } = useAdminAuth();
 
     return (
         <div className="adm-shell">
@@ -30,6 +30,11 @@ export default function AdminLayout() {
                             <polyline points="21 15 16 10 5 21"/>
                         </svg>
                         Albums
+                    </NavLink>
+
+                    <NavLink to="/admin/events" className={({ isActive }) => `adm-nav-link ${isActive ? 'active' : ''}`}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+                        Guest Uploads
                     </NavLink>
 
                     <NavLink to="/admin/categories" className={({ isActive }) => `adm-nav-link ${isActive ? 'active' : ''}`}>
@@ -101,6 +106,11 @@ export default function AdminLayout() {
                         Team Members
                     </NavLink>
 
+                    <NavLink to="/admin/team" className={({ isActive }) => `adm-nav-link ${isActive ? 'active' : ''}`}>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Team Access
+                    </NavLink>
+
                     <NavLink to="/admin/settings" className={({ isActive }) => `adm-nav-link ${isActive ? 'active' : ''}`}>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <circle cx="12" cy="12" r="3"/>
@@ -110,17 +120,27 @@ export default function AdminLayout() {
                     </NavLink>
                 </nav>
 
+                <div className="adm-whoami">
+                    <span>{email}</span>
+                    <span className="adm-whoami-role">{isDemo ? 'Demo, read-only' : role}</span>
+                </div>
                 <button className="adm-logout-btn" onClick={logout}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
                     </svg>
-                    Logout
+                    {isDemo ? 'Leave demo' : 'Logout'}
                 </button>
             </aside>
 
             {/* Main content */}
             <main className="adm-main">
+                {isDemo && (
+                    <div className="adm-demo-banner">
+                        You're viewing the demo dashboard with sample data. Changes aren't saved.
+                        <button onClick={logout}>Leave demo</button>
+                    </div>
+                )}
                 <Outlet />
             </main>
         </div>

@@ -84,6 +84,7 @@ export default function AdminAlbums() {
                                 <div className="adm-album-meta">
                                     <span className="adm-album-cat">{album.category}</span>
                                     <span className="adm-album-order">Order: {album.display_order}</span>
+                                    {album.visibility === 'client' && <span className="adm-album-cat">Client gallery</span>}
                                 </div>
                             </div>
 

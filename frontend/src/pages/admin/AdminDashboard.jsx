@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { adminListAlbums, adminListQuotes, adminListContacts } from '../../lib/api';
+import { adminListAlbums, adminListQuotes, adminListContacts, adminListEvents } from '../../lib/api';
+import './AdminStudio.css';
 import { useAdminAuth } from '../../components/admin/AdminAuthContext';
 import './AdminDashboard.css';
 
@@ -9,6 +10,7 @@ export default function AdminDashboard() {
     const [albums, setAlbums] = useState([]);
     const [quotes, setQuotes] = useState([]);
     const [contacts, setContacts] = useState([]);
+    const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -16,8 +18,9 @@ export default function AdminDashboard() {
             adminListAlbums(token),
             adminListQuotes(token),
             adminListContacts(token),
+            adminListEvents().catch(() => []),
         ])
-            .then(([a, q, c]) => { setAlbums(a); setQuotes(q); setContacts(c); })
+            .then(([a, q, c, e]) => { setAlbums(a); setQuotes(q); setContacts(c); setEvents(e); })
             .catch(console.error)
             .finally(() => setLoading(false));
     }, [token]);
@@ -35,6 +38,19 @@ export default function AdminDashboard() {
             </div>
 
             <p className="adm-dash-welcome">Welcome back. Here's a quick overview of your site.</p>
+
+            <div className="adm-dash-highlights">
+                <Link to="/admin/events" className="adm-card adm-dash-highlight">
+                    <span className="adm-muted-text">Guest photos waiting for review</span>
+                    <b>{loading ? '—' : events.reduce((n, e) => n + (e.counts?.pending || 0), 0)}</b>
+                    <span className="adm-muted-text">{events.length} guest upload event{events.length === 1 ? '' : 's'}</span>
+                </Link>
+                <Link to="/admin/albums" className="adm-card adm-dash-highlight">
+                    <span className="adm-muted-text">Private client galleries</span>
+                    <b>{loading ? '—' : albums.filter((a) => a.visibility === 'client').length}</b>
+                    <span className="adm-muted-text">Shared with a link and code</span>
+                </Link>
+            </div>
 
             {/* Stats cards */}
             <div className="adm-stats-row">

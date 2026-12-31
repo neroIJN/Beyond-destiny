@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAdminAuth } from '../../components/admin/AdminAuthContext';
-import { adminListQuotes, adminMarkQuoteRead, adminDeleteQuote } from '../../lib/api';
+import { adminUpdateInquiry, adminListQuotes, adminMarkQuoteRead, adminDeleteQuote } from '../../lib/api';
+import './AdminStudio.css';
 import './AdminQuotes.css';
 
 function formatDate(dateStr) {
@@ -41,6 +42,15 @@ export default function AdminQuotes() {
             // silently ignore — row still shows old state
         } finally {
             setTogglingId(null);
+        }
+    }
+
+    async function handleStatus(quote, status) {
+        try {
+            await adminUpdateInquiry(quote.id, { status });
+            setQuotes(prev => prev.map(q => q.id === quote.id ? { ...q, status, is_read: status !== 'new' } : q));
+        } catch (err) {
+            setError(err.message);
         }
     }
 
@@ -149,7 +159,7 @@ export default function AdminQuotes() {
                                 <div className="adm-submission-right">
                                     <span className="adm-submission-date">{formatDate(q.submitted_at)}</span>
                                     <span className={`adm-badge ${q.is_read ? 'adm-badge-read' : 'adm-badge-unread'}`}>
-                                        {q.is_read ? 'Read' : 'New'}
+                                        {q.status && q.status !== 'read' && q.status !== 'new' ? q.status.charAt(0).toUpperCase() + q.status.slice(1) : q.is_read ? 'Read' : 'New'}
                                     </span>
                                     <span className="adm-chevron">{expandedId === q.id ? '▲' : '▼'}</span>
                                 </div>
@@ -195,6 +205,13 @@ export default function AdminQuotes() {
                                         >
                                             Reply by Email
                                         </a>
+                                        <select className="adm-status-select" value={q.status || 'new'} onChange={(e) => handleStatus(q, e.target.value)} aria-label="Lead status">
+                                            <option value="new">New</option>
+                                            <option value="read">Read</option>
+                                            <option value="replied">Replied</option>
+                                            <option value="booked">Booked</option>
+                                            <option value="archived">Archived</option>
+                                        </select>
                                         <button
                                             className="adm-btn adm-btn-ghost"
                                             onClick={() => handleMarkRead(q)}

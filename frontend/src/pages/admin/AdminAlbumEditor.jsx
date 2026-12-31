@@ -3,11 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
     adminListAlbums, adminCreateAlbum, adminUpdateAlbum,
     adminGetAlbumPhotos, adminAddPhoto, adminDeletePhoto, adminReorderPhotos,
-    adminListCategories,
+    adminListCategories, adminGetAlbumCode, adminGetAlbumFavorites, adminSetAccessCode, adminUploadImage,
 } from '../../lib/api';
 import { useAdminAuth } from '../../components/admin/AdminAuthContext';
 import ImageUploader from '../../components/admin/ImageUploader';
 import './AdminAlbumEditor.css';
+import './AdminStudio.css';
 
 function slugify(text) {
     return text.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
@@ -26,6 +27,16 @@ export default function AdminAlbumEditor() {
     const [displayOrder, setDisplayOrder] = useState(0);
     const [isPublished, setIsPublished] = useState(false);
     const [coverUrl, setCoverUrl] = useState('');
+    const [description, setDescription] = useState('');
+    const [location, setLocation] = useState('');
+    const [eventDate, setEventDate] = useState('');
+    const [isFeatured, setIsFeatured] = useState(false);
+    const [visibility, setVisibility] = useState('public');
+    const [clientName, setClientName] = useState('');
+    const [allowDownloads, setAllowDownloads] = useState(true);
+    const [accessCode, setAccessCode] = useState('');
+    const [bulk, setBulk] = useState(null); // { done, total, failed }
+    const [dragOver, setDragOver] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [saveSuccess, setSaveSuccess] = useState('');
@@ -33,6 +44,8 @@ export default function AdminAlbumEditor() {
     // Photos state (only in edit mode)
     const [photos, setPhotos] = useState([]);
     const [newPhotoUrl, setNewPhotoUrl] = useState('');
+    const [newPhotoPath, setNewPhotoPath] = useState('');
+    const [favCounts, setFavCounts] = useState({});
     const [newPhotoAlt, setNewPhotoAlt] = useState('');
     const [addingPhoto, setAddingPhoto] = useState(false);
     const [photoError, setPhotoError] = useState('');
@@ -60,7 +73,20 @@ export default function AdminAlbumEditor() {
             setDisplayOrder(album.display_order);
             setIsPublished(album.is_published);
             setCoverUrl(album.cover_image_url);
+            setDescription(album.description || '');
+            setLocation(album.location || '');
+            setEventDate(album.event_date || '');
+            setIsFeatured(!!album.is_featured);
+            setVisibility(album.visibility || 'public');
+            setClientName(album.client_name || '');
+            setAllowDownloads(album.allow_downloads !== false);
             setAlbumId(album.id);
+            adminGetAlbumCode(album.id).then(setAccessCode).catch(() => {});
+            adminGetAlbumFavorites(album.id).then((rows) => {
+                const counts = {};
+                rows.forEach((r) => { counts[r.photo_id] = (counts[r.photo_id] || 0) + 1; });
+                setFavCounts(counts);
+            }).catch(() => {});
         }).catch(console.error);
 
         // Load album photos via the admin endpoint (queries by UUID, no published filter)
@@ -88,16 +114,24 @@ export default function AdminAlbumEditor() {
                 cover_image_url: coverUrl,
                 display_order: Number(displayOrder),
                 is_published: isPublished,
+                description, location, event_date: eventDate || null,
+                is_featured: isFeatured, visibility, client_name: clientName,
+                allow_downloads: allowDownloads,
             };
+            if (visibility === 'client' && accessCode.trim().length < 4) {
+                throw new Error('Client galleries need an access code of at least 4 characters.');
+            }
 
             if (isNew) {
                 const created = await adminCreateAlbum(token, payload);
+                if (visibility === 'client') await adminSetAccessCode(created.id, 'album', accessCode);
                 setSaveSuccess('Album created! You can now add photos below.');
                 setAlbumId(created.id);
                 // Navigate to edit mode so photos section appears
                 navigate(`/admin/albums/${created.id}`, { replace: true });
             } else {
                 await adminUpdateAlbum(token, id, payload);
+                await adminSetAccessCode(id, 'album', visibility === 'client' ? accessCode : '');
                 setSaveSuccess('Album saved successfully.');
             }
         } catch (err) {
@@ -115,17 +149,41 @@ export default function AdminAlbumEditor() {
         try {
             const photo = await adminAddPhoto(token, albumId, {
                 url: newPhotoUrl,
+                storage_path: newPhotoPath,
                 alt_text: newPhotoAlt,
                 display_order: photos.length,
             });
             setPhotos(prev => [...prev, photo]);
             setNewPhotoUrl('');
+            setNewPhotoPath('');
             setNewPhotoAlt('');
         } catch (err) {
             setPhotoError(err.message || 'Failed to add photo.');
         } finally {
             setAddingPhoto(false);
         }
+    };
+
+    // Upload many photos at once (resized in the browser first)
+    const handleBulkUpload = async (fileList) => {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+        if (!files.length) return;
+        setPhotoError('');
+        let done = 0; let failed = 0; let order = photos.length;
+        setBulk({ done, total: files.length, failed });
+        for (const file of files) {
+            try {
+                const up = await adminUploadImage(token, file);
+                const photo = await adminAddPhoto(token, albumId, { url: up.url, storage_path: up.path, alt_text: '', display_order: order++ });
+                setPhotos((prev) => [...prev, photo]);
+                done += 1;
+            } catch (err) {
+                failed += 1;
+                setPhotoError(err.message || 'Some photos failed to upload.');
+            }
+            setBulk({ done, total: files.length, failed });
+        }
+        setTimeout(() => setBulk(null), 2500);
     };
 
     // Delete a photo
@@ -226,6 +284,65 @@ export default function AdminAlbumEditor() {
                             </div>
 
                             <div className="adm-field">
+                                <label className="adm-label">Story</label>
+                                <textarea className="adm-textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A few lines about the day" />
+                            </div>
+
+                            <div className="adm-form-grid">
+                                <div className="adm-field">
+                                    <label className="adm-label">Location</label>
+                                    <input className="adm-input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Galle Fort" />
+                                </div>
+                                <div className="adm-field">
+                                    <label className="adm-label">Date</label>
+                                    <input className="adm-input" type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+                                </div>
+                            </div>
+
+                            <div className="adm-field">
+                                <label className="adm-label">Who can see it</label>
+                                <select className="adm-select" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
+                                    <option value="public">Public portfolio</option>
+                                    <option value="client">Private client gallery (needs a code)</option>
+                                </select>
+                            </div>
+
+                            {visibility === 'client' && (
+                                <div className="adm-client-box">
+                                    <div className="adm-field">
+                                        <label className="adm-label">Client name</label>
+                                        <input className="adm-input" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Nimesha & Kasun" />
+                                    </div>
+                                    <div className="adm-field">
+                                        <label className="adm-label">Access code *</label>
+                                        <div className="adm-inline">
+                                            <input className="adm-input" value={accessCode} onChange={(e) => setAccessCode(e.target.value)} placeholder="At least 4 characters" />
+                                            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setAccessCode(Math.random().toString(36).slice(2, 8).toUpperCase())}>New</button>
+                                        </div>
+                                    </div>
+                                    <div className="adm-toggle-row">
+                                        <div><div className="adm-toggle-label">Allow downloads</div><div className="adm-toggle-sub">Clients can save full photos</div></div>
+                                        <label className="adm-toggle"><input type="checkbox" checked={allowDownloads} onChange={(e) => setAllowDownloads(e.target.checked)} /><span className="adm-toggle-slider" /></label>
+                                    </div>
+                                    {slug && accessCode && (
+                                        <div className="adm-field" style={{ marginTop: 12 }}>
+                                            <label className="adm-label">Link to send the couple</label>
+                                            <div className="adm-inline">
+                                                <input className="adm-input" readOnly value={`${window.location.origin}/gallery/${slug}?code=${encodeURIComponent(accessCode)}`} onFocus={(e) => e.target.select()} />
+                                                <button type="button" className="adm-btn adm-btn-ghost" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/gallery/${slug}?code=${encodeURIComponent(accessCode)}`)}>Copy</button>
+                                            </div>
+                                            <span className="adm-field-hint">Save first. Their favourites show up on this page.</span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="adm-toggle-row" style={{ marginBottom: 16 }}>
+                                <div><div className="adm-toggle-label">Featured</div><div className="adm-toggle-sub">Highlight on the home page</div></div>
+                                <label className="adm-toggle"><input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} /><span className="adm-toggle-slider" /></label>
+                            </div>
+
+                            <div className="adm-field">
                                 <label className="adm-label">Published</label>
                                 <div className="adm-toggle-row">
                                     <div>
@@ -286,6 +403,7 @@ export default function AdminAlbumEditor() {
                                     {photos.map((photo, index) => (
                                         <div key={photo.id} className="adm-photo-tile">
                                             <img src={photo.url} alt={photo.alt_text || `Photo ${index + 1}`} />
+                                            {favCounts[photo.id] > 0 && <span className="adm-fav-badge" title="Client favourites">♥ {favCounts[photo.id]}</span>}
 
                                             {/* Order controls */}
                                             <div className="adm-photo-order-btns">
@@ -322,12 +440,20 @@ export default function AdminAlbumEditor() {
                                 </div>
                             )}
 
+                            <label className={`adm-bulk-drop ${dragOver ? 'drag' : ''}`}
+                                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                                onDragLeave={() => setDragOver(false)}
+                                onDrop={(e) => { e.preventDefault(); setDragOver(false); handleBulkUpload(e.dataTransfer.files); }}>
+                                <input type="file" accept="image/*" multiple hidden onChange={(e) => { handleBulkUpload(e.target.files); e.target.value = ''; }} />
+                                {bulk ? `Uploading ${bulk.done} of ${bulk.total}${bulk.failed ? ` (${bulk.failed} failed)` : ''}…` : 'Drop many photos here, or click to choose. They are resized and added in order.'}
+                            </label>
+
                             {/* Add photo section */}
                             <div className="adm-add-photo">
                                 <h3 className="adm-add-photo-title">Add a Photo</h3>
                                 <ImageUploader
                                     token={token}
-                                    onUploaded={(url) => setNewPhotoUrl(url)}
+                                    onUploaded={(url, path) => { setNewPhotoUrl(url); setNewPhotoPath(path || ''); }}
                                     key={photos.length} /* reset uploader after each add */
                                 />
                                 <div className="adm-field" style={{ marginTop: '14px' }}>

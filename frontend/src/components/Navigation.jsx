@@ -27,6 +27,7 @@ const Navigation = () => {
         { name: 'About', path: '/about' },
         { name: 'Portfolio', path: '/portfolio' },
         { name: 'Blog', path: '/blog' },
+        { name: 'Client Gallery', path: '/gallery' },
         { name: 'Contact', path: '/contact' }
     ];
 

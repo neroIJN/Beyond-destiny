@@ -430,3 +430,11 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 **Captured Moments** — *Crafting timeless memories, one frame at a time.*
 
 </div>
+
+## 2027 update: Supabase backend and studio features
+
+The frontend now talks straight to a shared Supabase project instead of the Go server on Render, using the same API function names (`frontend/src/lib/api.js`). Admin sign-in uses Supabase accounts with owner and editor roles, and a read-only demo dashboard is available from the sign-in page.
+
+New: private client galleries (`/gallery`), QR guest uploads with review and limits (`/e/<event>`), a live slideshow (`/e/<event>/live`) and team access roles in the admin.
+
+Try it: open `/gallery/sample-client-gallery` or `/e/sample-wedding` with the code `DESTINY`.

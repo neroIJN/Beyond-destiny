@@ -30,7 +30,7 @@ export default function ImageUploader({ token, onUploaded, initialUrl = '' }) {
             const data = await adminUploadImage(token, file);
             setPreviewUrl(data.url);
             setStatus('done');
-            onUploaded(data.url);
+            onUploaded(data.url, data.path);
         } catch (err) {
             setStatus('error');
             setErrorMsg(err.message || 'Upload failed. Try again.');
